@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "طلب-خطي-للمشاركة-في-مسابقة-توظيف";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج طلب خطي للمشاركة في مسابقة توظيف بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="وثيقة "طلب خطي للمشاركة في مسابقة توظيف" هي نموذج إداري أساسي ومطلوب حصريًا في الجزائر، يُستخدم لتقديم طلب رسمي ومكتوب للمشاركة في المسابقات الوظيفية المعلن عنه"><link rel="amphtml" href="https://dz.gitut.com/doc/طلب-خطي-للمشاركة-في-مسابقة-توظيف/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["gender","recipientTitle","recipientOrganization","recipientDepartment","citizen_title","fullName","born_title","birthDate","birthPlace","nationality","resident_title","address","idNumber","phoneNumber","competitionName","positionTitle","degree_holder_title","diplomaTitle","educationLevel","diplomaInstitution","diplomaYear"],
  fc: {"gender":{"t":"select","l":"الجنس","p":"اختر...","q":"هل انت ذكر ام انثى؟","o":[{"v":"male","l":"ذكر","m":{"citizen_title":"السيد","born_title":"المولود","resident_title":"الساكن","signer_title":"الموقع","declarant_title":"المصرح","degree_holder_title":"متحصل"}},{"v":"female","l":"أنثى","m":{"citizen_title":"السيدة","born_title":"المولودة","resident_title":"الساكنة","signer_title":"الموقعة","declarant_title":"المصرحة","degree_holder_title":"متحصلة"}}]},"recipientTitle":{"t":"select","l":"الجهة المرسل إليها (اللقب)","p":"اختر...","q":"الجهة المرسل إليها (اللقب)","o":[{"v":"السيد مدير","l":"السيد مدير"},{"v":"السيدة مديرة","l":"السيدة مديرة"},{"v":"السيد رئيس","l":"السيد رئيس"},{"v":"السيدة رئيسة","l":"السيدة رئيسة"},{"v":"السيد الأمين العام","l":"السيد الأمين العام"},{"v":"السيدة الأمينة العامة","l":"السيدة الأمينة العامة"},{"v":"other","l":"أخرى (جهة مخصصة)","ot":"{subValue}","s":{"t":"text","q":"ادخل صفة الجهة المرسل إليها","p":"مثال: السيد مدير التكوين المهني لـ"}}]},"recipientOrganization":{"t":"text","l":"اسم المؤسسة أو الإدارة","p":"مثال: المديرية العامة للوظيفة العمومية","q":"اسم المؤسسة أو الإدارة"},"recipientDepartment":{"t":"text","l":"المصلحة/القسم المعني","p":"مثال: مصلحة التوظيف","q":"المصلحة/القسم المعني"},"citizen_title":{"t":"text","l":"citizen_title","p":"citizen_title","q":"citizen_title"},"fullName":{"t":"text","l":"الاسم و اللقب","p":"ادخل الاسم واللقب كاملاً","q":"الاسم واللقب"},"born_title":{"t":"text","l":"born_title","p":"born_title","q":"born_title"},"birthDate":{"t":"date","l":"تاريخ الميلاد","p":"تاريخ الميلاد","q":"تاريخ الميلاد"},"birthPlace":{"t":"text","l":"مكان الميلاد","p":"مثال: الجزائر العاصمة","q":"مكان الميلاد"},"nationality":{"t":"text","l":"الجنسية","p":" مثال: جزائري للذكر و جزائرية للانثى","q":"الجنسية"},"resident_title":{"t":"text","l":"resident_title","p":"resident_title","q":"resident_title"},"address":{"t":"textarea","l":"العنوان","p":"مثال: حي النصر، رقم 10، بلدية الجزائر الوسطى","q":"العنوان الكامل"},"idNumber":{"t":"text","l":"رقم بطاقة التعريف الوطنية","p":"ادخل رقم بطاقة التعريف الوطنية","q":"رقم بطاقة التعريف الوطنية"},"phoneNumber":{"t":"text","l":"رقم الهاتف","p":"ادخل رقم هاتفك","q":"رقم الهاتف"},"competitionName":{"t":"text","l":"اسم المسابقة","p":"مثال: مسابقة توظيف الأساتذة الجامعيين","q":"اسم المسابقة"},"positionTitle":{"t":"text","l":"المنصب المطلوب","p":"مثال: أستاذ محاضر ب","q":"المنصب المطلوب"},"degree_holder_title":{"t":"text","l":"degree_holder_title","p":"degree_holder_title","q":"degree_holder_title"},"diplomaTitle":{"t":"text","l":"الشهادة المتحصل عليها","p":"مثال: شهادة ماستر في إدارة الأعمال","q":"الشهادة المتحصل عليها"},"educationLevel":{"t":"text","l":"المستوى التعليمي","p":"مثال: جامعي","q":"المستوى التعليمي"},"diplomaInstitution":{"t":"text","l":"المؤسسة المانحة للشهادة","p":"مثال: جامعة الجزائر 1 بن يوسف بن خدة","q":"المؤسسة المانحة للشهادة"},"diplomaYear":{"t":"number","l":"سنة الحصول على الشهادة","p":"مثال: 2020","q":"سنة الحصول على الشهادة"}},
  lr: [],
- th: "<div class=\"header\"><div>في: 38509</div><div style=\"text-align: right;\">39329 <br />59266 <br />41958</div></div><div class=\"title\">طلب خطي للمشاركة في مسابقة توظيف</div><div class=\"content\"><p>يشرفني أنا 00100 27248، 00200 بتاريخ 66043 بـ 95452، 29578 الجنسية، 00300 بـ 30818، حامل لبطاقة التعريف الوطنية رقم 23761، رقم هاتفي 53864.</p><p>أن أتقدم بطلبكم هذا للمشاركة في مسابقة التوظيف الخاصة بـ 94063، المنصب المطلوب هو 36107.</p><p>أحيطكم علماً بأنني 48605 على شهادة 49518 في 99902 من 89224 سنة 39210.</p><p>أرفق لكم طيه كافة الوثائق المطلوبة لاستكمال ملف الترشح الخاص بي.</p><p>تقبلوا مني، أسمى عبارات التقدير والاحترام.</p></div><div class=\"footer\"><div></div><div class=\"signature-box\"><p>00100 27248</p><p>الإمضاء:</p></div></div>",
+ th: "<div class=\"header\"><div>في: 47799</div><div style=\"text-align: right;\">16023 <br />25735 <br />18313</div></div><div class=\"title\">طلب خطي للمشاركة في مسابقة توظيف</div><div class=\"content\"><p>يشرفني أنا 00100 63194، 00200 بتاريخ 16519 بـ 45036، 19002 الجنسية، 00300 بـ 86995، حامل لبطاقة التعريف الوطنية رقم 82936، رقم هاتفي 37684.</p><p>أن أتقدم بطلبكم هذا للمشاركة في مسابقة التوظيف الخاصة بـ 92802، المنصب المطلوب هو 62810.</p><p>أحيطكم علماً بأنني 10854 على شهادة 20205 في 69428 من 70388 سنة 81286.</p><p>أرفق لكم طيه كافة الوثائق المطلوبة لاستكمال ملف الترشح الخاص بي.</p><p>تقبلوا مني، أسمى عبارات التقدير والاحترام.</p></div><div class=\"footer\"><div></div><div class=\"signature-box\"><p>00100 63194</p><p>الإمضاء:</p></div></div>",
  ph: "<meta charset=\"utf-8\"><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:0;font-family:'Scheherazade New',serif}.page{width:210mm;height:297mm;padding:25mm;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;background:white;overflow:hidden}.header{display:flex;justify-content:space-between;margin-bottom:20px;font-size:14pt}.title{text-align:center;font-size:22pt;font-weight:700;text-decoration:underline;margin:30px 0 50px 0}.content{flex-grow:1;font-size:14pt;line-height:1.6;text-align:justify}.footer{margin-top:40px;display:flex;justify-content:space-between;font-size:16pt}.signature-box{min-width:200px;text-align:center} .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; } /* Ensure lists are compact if text is long */ .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; } /* Ensure lists are compact if text is long */ .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; } /* Ensure lists are compact if text is long */ \n .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; }\n \n </style>",
  hp: true,
- im: {"23761":"idNumber","27248":"fullName","29578":"nationality","30818":"address","36107":"positionTitle","38509":"DateToday","39210":"diplomaYear","39329":"recipientTitle","41958":"recipientDepartment","48605":"degree_holder_title","49518":"diplomaTitle","53864":"phoneNumber","59266":"recipientOrganization","66043":"birthDate","89224":"diplomaInstitution","94063":"competitionName","95452":"birthPlace","99902":"educationLevel","00100":"citizen_title","00200":"born_title","00300":"resident_title"}
+ im: {"10854":"degree_holder_title","16023":"recipientTitle","16519":"birthDate","18313":"recipientDepartment","19002":"nationality","20205":"diplomaTitle","25735":"recipientOrganization","37684":"phoneNumber","45036":"birthPlace","47799":"DateToday","62810":"positionTitle","63194":"fullName","69428":"educationLevel","70388":"diplomaInstitution","81286":"diplomaYear","82936":"idNumber","86995":"address","92802":"competitionName","00100":"citizen_title","00200":"born_title","00300":"resident_title"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

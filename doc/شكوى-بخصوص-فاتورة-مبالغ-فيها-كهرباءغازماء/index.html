@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "شكوى-بخصوص-فاتورة-مبالغ-فيها-كهرباءغازماء";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج شكوى بخصوص فاتورة مبالغ فيها (كهرباء/غاز/ماء) بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="تظلم موجه لشركة سونلغاز أو الجزائرية للمياه بخصوص ارتفاع غير مبرر في مبلغ الفاتورة مقارنة بالاستهلاك الحقيقي أو العداد."><link rel="amphtml" href="https://dz.gitut.com/doc/شكوى-بخصوص-فاتورة-مبالغ-فيها-كهرباءغازماء/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["fullName","address","residenceCommune","utilityType","billNumber","counterNumber","realIndex"],
  fc: {"fullName":{"t":"text","l":"الاسم و اللقب","p":"مثال: محمد علي","q":"الاسم و اللقب"},"address":{"t":"text","l":"العنوان","p":"مثال: 123 شارع الحرية، القبة","q":"العنوان"},"residenceCommune":{"t":"text","l":"بلدية السكن","p":"مثال: القبة","q":"بلدية السكن"},"utilityType":{"t":"select","l":"نوع الخدمة","p":"اختر...","q":"نوع الخدمة","o":["الكهرباء والغاز (Sonelgaz)","المياه (ADE)"]},"billNumber":{"t":"text","l":"رقم الفاتورة محل الشكوى","p":"رقم الفاتورة محل الشكوى","q":"رقم الفاتورة محل الشكوى"},"counterNumber":{"t":"text","l":"رقم العداد","p":"رقم العداد","q":"رقم العداد"},"realIndex":{"t":"text","l":"البيان الحقيقي للعداد (الرقم الحالي)","p":"البيان الحقيقي للعداد (الرقم الحالي)","q":"البيان الحقيقي للعداد (الرقم الحالي)"}},
  lr: [],
- th: "<div class=\"header\"><div>الاسم: 46068<br>العنوان: 79643</div><div style=\"text-align:left\">20525 في: 35694</div></div><div class=\"title\">الموضوع: طعن في مبلغ فاتورة 93382</div><div class=\"content\">إلى السيد مدير الوكالة التجارية لـ 93382،<br><br>يشرفني أن أتقدم إليكم بهذا الطعن بخصوص الفاتورة رقم <strong>56685</strong>، الخاصة بالعداد رقم <strong>60232</strong>.<br><br>حيث تفاجأت بقيمة المبلغ المطلوب دفعه والذي لا يتناسب إطلاقاً مع استهلاكي المعتاد. وبعد تفقدي للعداد، وجدت أن البيان الحقيقي هو: <strong>34357</strong>، وهو أقل بكثير مما هو مسجل في الفاتورة (والذي يبدو أنه تقديري أو ناجم عن خطأ في القراءة).<br><br>لذا، أطلب منكم إرسال تقني للتحقق من العداد ومراجعة الفاتورة وتصحيح المبلغ قبل أن أقوم بالتسديد.<br><br>في انتظار ردكم، تقبلوا مني التحية.</div><div class=\"footer\">الزبون:<br>46068</div>",
+ th: "<div class=\"header\"><div>الاسم: 94338<br>العنوان: 73262</div><div style=\"text-align:left\">46022 في: 84855</div></div><div class=\"title\">الموضوع: طعن في مبلغ فاتورة 11254</div><div class=\"content\">إلى السيد مدير الوكالة التجارية لـ 11254،<br><br>يشرفني أن أتقدم إليكم بهذا الطعن بخصوص الفاتورة رقم <strong>53385</strong>، الخاصة بالعداد رقم <strong>89320</strong>.<br><br>حيث تفاجأت بقيمة المبلغ المطلوب دفعه والذي لا يتناسب إطلاقاً مع استهلاكي المعتاد. وبعد تفقدي للعداد، وجدت أن البيان الحقيقي هو: <strong>79300</strong>، وهو أقل بكثير مما هو مسجل في الفاتورة (والذي يبدو أنه تقديري أو ناجم عن خطأ في القراءة).<br><br>لذا، أطلب منكم إرسال تقني للتحقق من العداد ومراجعة الفاتورة وتصحيح المبلغ قبل أن أقوم بالتسديد.<br><br>في انتظار ردكم، تقبلوا مني التحية.</div><div class=\"footer\">الزبون:<br>94338</div>",
  ph: "<meta charset=\"utf-8\"><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:0;font-family:'Scheherazade New',serif}.page{width:210mm;height:297mm;padding:25mm;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;background:white;overflow:hidden}.header{display:flex;justify-content:space-between;margin-bottom:20px;font-size:14pt}.title{text-align:center;font-size:22pt;font-weight:700;text-decoration:underline;margin:30px 0 50px 0}.content{flex-grow:1;font-size:18pt;line-height:2;text-align:justify}.footer{margin-top:40px;text-align:left;font-size:16pt}</style>",
  hp: true,
- im: {"20525":"residenceCommune","34357":"realIndex","35694":"DateToday","46068":"fullName","56685":"billNumber","60232":"counterNumber","79643":"address","93382":"utilityType"}
+ im: {"11254":"utilityType","46022":"residenceCommune","53385":"billNumber","73262":"address","79300":"realIndex","84855":"DateToday","89320":"counterNumber","94338":"fullName"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

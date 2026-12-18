@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "طلب-خطي-لتركيب-عداد-الماء";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج طلب خطي لتركيب عداد الماء بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="يُعد "طلب خطي لتركيب عداد الماء" وثيقة إدارية رسمية يوجهها المواطنون أو أصحاب الأنشطة المختلفة إلى المصالح التجارية للجزائرية للمياه (ADE) أو مصالح المياه والطه"><link rel="amphtml" href="https://dz.gitut.com/doc/طلب-خطي-لتركيب-عداد-الماء/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["gender","fullName","address","phoneNumber","city","recipientTitle","citizen_title","resident_title","nationalIdNumber","meterType","propertyLocation","signer_title"],
  fc: {"gender":{"t":"select","l":"الجنس","p":"اختر...","q":"الجنس","o":[{"v":"male","l":"ذكر","m":{"citizen_title":"السيد","resident_title":"الساكن","signer_title":"الموقع","applicant_status":"المصرح"}},{"v":"female","l":"أنثى","m":{"citizen_title":"السيدة","resident_title":"الساكنة","signer_title":"الموقعة","applicant_status":"المصرحة"}}]},"fullName":{"t":"text","l":"الاسم و اللقب","p":"مثال: بلقاسم محمد","q":"الاسم واللقب الكامل"},"address":{"t":"textarea","l":"العنوان","p":"مثال: 123 شارع الحرية، القبة","q":"عنوان المراسلة الحالي"},"phoneNumber":{"t":"text","l":"رقم الهاتف","p":"رقم الهاتف","q":"رقم الهاتف"},"city":{"t":"text","l":"الولاية / البلدية (مكان تواجد الوكالة أو الوحدة)","p":"مثال: سطيف","q":"الولاية / البلدية (مكان تواجد الوكالة أو الوحدة)"},"recipientTitle":{"t":"select","l":"الجهة المرسل إليها","p":"اختر...","q":"الجهة المرسل إليها","o":[{"v":"السيد مدير وحدة الجزائرية للمياه لولاية","l":"السيد مدير وحدة الجزائرية للمياه لولاية"},{"v":"السيد رئيس مركز الجزائرية للمياه لبلدية","l":"السيد رئيس مركز الجزائرية للمياه لبلدية"},{"v":"السيد مدير مؤسسة المياه والتطهير - سيال لولاية","l":"السيد مدير شركة سيال (SEAAL)"},{"v":"other","l":"أخرى (جهة مخصصة)","ot":"{subValue}","s":{"t":"text","q":"ادخل صفة الجهة المرسل إليها","p":"مثال: السيد مدير الري والموارد المائية لـ"}}]},"citizen_title":{"t":"text","l":"citizen_title","p":"citizen_title","q":"citizen_title"},"resident_title":{"t":"text","l":"resident_title","p":"resident_title","q":"resident_title"},"nationalIdNumber":{"t":"text","l":"رقم بطاقة التعريف الوطنية","p":"مثال: 10123456789","q":"رقم بطاقة التعريف الوطنية"},"meterType":{"t":"select","l":"نوع العداد / الغرض من الربط","p":"اختر...","q":"نوع العداد / الغرض من الربط","o":[{"v":"سكن عائلي","l":"سكن عائلي (منزلي)"},{"v":"محل تجاري","l":"محل تجاري / حرفي"},{"v":"بناء في طور الإنجاز","l":"بناء في طور الإنجاز (عداد مؤقت)"},{"v":"other","l":"أخرى (غرض مخصص)","ot":"{subValue}","s":{"t":"text","q":"ادخل الغرض من الربط","p":"مثال: سقي فلاحي، مسجد، جمعية..."}}]},"propertyLocation":{"t":"textarea","l":"مكان تواجد السكن أو المنشأة المراد ربطها بالماء","p":"مثال: حي 500 مسكن، عمارة ج، رقم 12","q":"مكان تواجد السكن أو المنشأة المراد ربطها بالماء"},"signer_title":{"t":"text","l":"signer_title","p":"signer_title","q":"signer_title"}},
  lr: [],
- th: "<div class=\"header-info\"><div>الاسم واللقب: 25791<br>العنوان: 64942<br>الهاتف: 51345</div><div style=\"text-align:left\">18665 في: 87891</div></div><div class=\"title\">إلى 51836 18665</div><div class=\"content\"><p>الموضوع: طلب ربط عقاري بشبكة الماء الشروب وتركيب عداد.</p><p>لي عظيم الشرف أن أتقدم إلى سيادتكم الموقرة بطلبي هذا المتمثل في طلب ربط عقاري بشبكة التزويد بالماء الشروب وتركيب عداد مائي.</p><p>أحيطكم علماً أنني 00100 <strong>25791</strong>، 00200 بالعنوان المذكور أعلاه، والحامل لبطاقة التعريف الوطنية رقم <strong>16295</strong>.</p><p>يتعلق الأمر بـ <strong>50322</strong> يقع بـ: <strong>14634</strong>.</p><p>نظراً لحاجتي الماسة لهذه المادة الحيوية، ألتمس من كرمكم إيفاد الفرق التقنية التابعة لكم لإجراء المعاينة الميدانية اللازمة وتحديد التكاليف قصد تسوية وضعية الربط في أقرب الآجال.</p><p>في انتظار ردكم الإيجابي، تقبلوا مني أسمى عبارات التقدير والاحترام.</p></div><div class=\"footer\"><div class=\"signature-box\">إمضاء 00300<br><br><strong>25791</strong></div></div>",
+ th: "<div class=\"header-info\"><div>الاسم واللقب: 30852<br>العنوان: 85447<br>الهاتف: 80234</div><div style=\"text-align:left\">47527 في: 60749</div></div><div class=\"title\">إلى 87756 47527</div><div class=\"content\"><p>الموضوع: طلب ربط عقاري بشبكة الماء الشروب وتركيب عداد.</p><p>لي عظيم الشرف أن أتقدم إلى سيادتكم الموقرة بطلبي هذا المتمثل في طلب ربط عقاري بشبكة التزويد بالماء الشروب وتركيب عداد مائي.</p><p>أحيطكم علماً أنني 00100 <strong>30852</strong>، 00200 بالعنوان المذكور أعلاه، والحامل لبطاقة التعريف الوطنية رقم <strong>80654</strong>.</p><p>يتعلق الأمر بـ <strong>45691</strong> يقع بـ: <strong>38387</strong>.</p><p>نظراً لحاجتي الماسة لهذه المادة الحيوية، ألتمس من كرمكم إيفاد الفرق التقنية التابعة لكم لإجراء المعاينة الميدانية اللازمة وتحديد التكاليف قصد تسوية وضعية الربط في أقرب الآجال.</p><p>في انتظار ردكم الإيجابي، تقبلوا مني أسمى عبارات التقدير والاحترام.</p></div><div class=\"footer\"><div class=\"signature-box\">إمضاء 00300<br><br><strong>30852</strong></div></div>",
  ph: "<meta charset=\"utf-8\"><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:0;font-family:'Scheherazade New',serif}.page{width:210mm;height:297mm;padding:25mm;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;background:white;overflow:hidden}.header-info{display:flex;justify-content:space-between;margin-bottom:30px;font-size:14pt}.title{text-align:center;font-size:24pt;font-weight:700;text-decoration:underline;margin:30px 0 50px 0}.content{flex-grow:1;font-size:14pt;line-height:1.6;text-align:justify}.footer{margin-top:40px;display:flex;justify-content:flex-end;font-size:16pt}.signature-box{min-width:250px;text-align:center} .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; } .content, .document-container { font-size: 14pt !important; line-height: 1.6 !important; } </style>",
  hp: true,
- im: {"14634":"propertyLocation","16295":"nationalIdNumber","18665":"city","25791":"fullName","50322":"meterType","51345":"phoneNumber","51836":"recipientTitle","64942":"address","87891":"DateToday","00100":"citizen_title","00200":"resident_title","00300":"signer_title"}
+ im: {"30852":"fullName","38387":"propertyLocation","45691":"meterType","47527":"city","60749":"DateToday","80234":"phoneNumber","80654":"nationalIdNumber","85447":"address","87756":"recipientTitle","00100":"citizen_title","00200":"resident_title","00300":"signer_title"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

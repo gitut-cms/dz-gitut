@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "طلب-وساطة-لحل-نزاع-عائلي";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج طلب وساطة لحل نزاع عائلي بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="يُعدّ "طلب وساطة لحل نزاع عائلي" وثيقةً محوريةً ومقدمةً أساسيةً لمن يسعون إلى تسوية الخلافات الأسرية بعيداً عن تعقيدات وإجراءات المحاكم القضائية الطويلة والمكلف"><link rel="amphtml" href="https://dz.gitut.com/doc/طلب-وساطة-لحل-نزاع-عائلي/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["fullName","address","phone","residenceCommune","details"],
  fc: {"fullName":{"t":"text","l":"الاسم و اللقب","p":"مثال: محمد علي","q":"الاسم و اللقب"},"address":{"t":"text","l":"العنوان","p":"مثال: 123 شارع الحرية، القبة","q":"العنوان"},"phone":{"t":"text","l":"رقم الهاتف","p":"مثال: 0550123456","q":"رقم الهاتف"},"residenceCommune":{"t":"text","l":"بلدية السكن","p":"مثال: القبة","q":"بلدية السكن"},"details":{"t":"textarea","l":"طبيعة النزاع والأطراف المعنية","p":"طبيعة النزاع والأطراف المعنية","q":"طبيعة النزاع والأطراف المعنية"}},
  lr: [],
- th: "<div class=\"header\"><div>الاسم: 81221<br>العنوان: 35844<br>الهاتف: 42364</div><div style=\"text-align:left\">29139 في: 63738</div></div><div class=\"title\">الموضوع: طلب وساطة لحل نزاع عائلي</div><div class=\"content\">إلى السيد رئيس المصلحة الاجتماعية،<br><br>أتقدم إليكم بهذا الطلب للتدخل كوسيط اجتماعي في النزاع القائم بيني وبين (الطرف الآخر) حول: <strong>80108</strong>.<br><br>ورغبة مني في إيجاد حل ودي يحفظ الروابط الأسرية ويجنبنا اللجوء إلى المحاكم، ألتمس منكم تحديد جلسة صلح لتقريب وجهات النظر.<br><br>تقبلوا مني أسمى عبارات التقدير.</div><div class=\"footer\"><div></div><div class=\"signature-box\">إمضاء المعني:<br>81221</div></div>",
+ th: "<div class=\"header\"><div>الاسم: 29168<br>العنوان: 65674<br>الهاتف: 99186</div><div style=\"text-align:left\">29376 في: 29435</div></div><div class=\"title\">الموضوع: طلب وساطة لحل نزاع عائلي</div><div class=\"content\">إلى السيد رئيس المصلحة الاجتماعية،<br><br>أتقدم إليكم بهذا الطلب للتدخل كوسيط اجتماعي في النزاع القائم بيني وبين (الطرف الآخر) حول: <strong>86277</strong>.<br><br>ورغبة مني في إيجاد حل ودي يحفظ الروابط الأسرية ويجنبنا اللجوء إلى المحاكم، ألتمس منكم تحديد جلسة صلح لتقريب وجهات النظر.<br><br>تقبلوا مني أسمى عبارات التقدير.</div><div class=\"footer\"><div></div><div class=\"signature-box\">إمضاء المعني:<br>29168</div></div>",
  ph: "<meta charset=\"utf-8\"><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:0;font-family:'Scheherazade New',serif}.page{width:210mm;height:297mm;padding:25mm;margin:0 auto;display:flex;flex-direction:column;box-sizing:border-box;background:white;overflow:hidden}.header{display:flex;justify-content:space-between;margin-bottom:20px;font-size:14pt}.title{text-align:center;font-size:22pt;font-weight:700;text-decoration:underline;margin:30px 0 50px 0}.content{flex-grow:1;font-size:18pt;line-height:2;text-align:justify}.footer{margin-top:40px;display:flex;justify-content:space-between;font-size:16pt}.signature-box{min-width:200px;text-align:center}</style>",
  hp: true,
- im: {"29139":"residenceCommune","35844":"address","42364":"phone","63738":"DateToday","80108":"details","81221":"fullName"}
+ im: {"29168":"fullName","29376":"residenceCommune","29435":"DateToday","65674":"address","86277":"details","99186":"phone"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

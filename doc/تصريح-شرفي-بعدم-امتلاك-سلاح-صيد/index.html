@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "تصريح-شرفي-بعدم-امتلاك-سلاح-صيد";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج تصريح شرفي بعدم امتلاك سلاح صيد بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="وثيقة إدارية تطلبها مصالح الدرك أو الولاية للتأكد من عدم حيازة الشخص لأي سلاح صيد."><link rel="amphtml" href="https://dz.gitut.com/doc/تصريح-شرفي-بعدم-امتلاك-سلاح-صيد/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["gender","citizen_title","lastName","firstName","born_title","birthDate","birthPlace","nationalId","address","issuanceCity","declarant_title"],
  fc: {"gender":{"t":"select","l":"الجنس","p":"اختر...","q":"الجنس","o":[{"v":"male","l":"ذكر","m":{"citizen_title":"أنا الموقع أسفله السيد","born_title":"المولود","declarant_title":"المصرح"}},{"v":"female","l":"أنثى","m":{"citizen_title":"أنا الموقعة أسفله السيدة","born_title":"المولودة","declarant_title":"المصرحة"}}]},"citizen_title":{"t":"text","l":"citizen_title","p":"citizen_title","q":"citizen_title"},"lastName":{"t":"text","l":"اللقب","p":"مثال: بلقاسم","q":"اللقب (اسم العائلة)"},"firstName":{"t":"text","l":"الاسم","p":"مثال: أحمد","q":"الاسم الشخصي"},"born_title":{"t":"text","l":"born_title","p":"born_title","q":"born_title"},"birthDate":{"t":"date","l":"تاريخ الميلاد","p":"تاريخ الميلاد","q":"تاريخ الميلاد"},"birthPlace":{"t":"text","l":"مكان الميلاد","p":"مثال: باتنة","q":"مكان الميلاد"},"nationalId":{"t":"text","l":"رقم بطاقة التعريف الوطنية","p":"رقم البطاقة","q":"رقم بطاقة التعريف الوطنية"},"address":{"t":"text","l":"العنوان","p":"العنوان الكامل","q":"عنوان السكن الحالي"},"issuanceCity":{"t":"text","l":"ولاية أو مدينة التحرير","p":"مثال: باتنة","q":"ولاية أو مدينة التحرير"},"declarant_title":{"t":"text","l":"declarant_title","p":"declarant_title","q":"declarant_title"}},
  lr: [],
- th: "<div class=\"republic-header\">الجمهورية الجزائرية الديمقراطية الشعبية</div><div class=\"doc-title\">تصريح شرفي بعدم امتلاك سلاح صيد</div><div class=\"doc-content\"><p>00100: <strong>17356 38375</strong>، 00200 بتاريخ: 88869 بـ: 25494.<br>الحامل لبطاقة التعريف الوطنية رقم: 28882.<br>الساكن بـ: 55859.</p><br><p>أصرح وتحت كامل مسؤوليتي القانونية أنني لا أحوز ولا أمتلك أي نوع من أنواع أسلحة الصيد، كما أنني لم يسبق لي وأن أودعت طلباً لحيازة سلاح صيد لدى المصالح المختصة.</p><p>أدليت بهذا التصريح لاستعماله في الملف الإداري المطلوب، وأنا على علم بالتبعات القانونية للتصريح الكاذب.</p></div><div class=\"meta-header\">حرر بـ: 79493 في: 35144</div><div class=\"doc-signature\">إمضاء 00300<br><br><strong>17356 38375</strong>",
+ th: "<div class=\"republic-header\">الجمهورية الجزائرية الديمقراطية الشعبية</div><div class=\"doc-title\">تصريح شرفي بعدم امتلاك سلاح صيد</div><div class=\"doc-content\"><p>00100: <strong>87629 59005</strong>، 00200 بتاريخ: 22701 بـ: 55737.<br>الحامل لبطاقة التعريف الوطنية رقم: 56084.<br>الساكن بـ: 40333.</p><br><p>أصرح وتحت كامل مسؤوليتي القانونية أنني لا أحوز ولا أمتلك أي نوع من أنواع أسلحة الصيد، كما أنني لم يسبق لي وأن أودعت طلباً لحيازة سلاح صيد لدى المصالح المختصة.</p><p>أدليت بهذا التصريح لاستعماله في الملف الإداري المطلوب، وأنا على علم بالتبعات القانونية للتصريح الكاذب.</p></div><div class=\"meta-header\">حرر بـ: 45430 في: 59963</div><div class=\"doc-signature\">إمضاء 00300<br><br><strong>87629 59005</strong>",
  ph: "<meta charset=\"utf-8\"><title>عدم امتلاك سلاح صيد</title><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:2.5cm;font-family:'Scheherazade New',serif;display:flex;flex-direction:column;height:29.7cm;box-sizing:border-box;font-size:1.3em;line-height:1.6;text-align:justify}.republic-header{text-align:center;font-weight:700;margin-bottom:10px}.meta-header{text-align:left;font-size:0.9em;margin-top:20px}.doc-title{text-align:center;font-size:1.7em;font-weight:700;text-decoration:underline;margin:40px 0 100px 0}.doc-content{flex-grow:1}.doc-signature{text-align:right;padding-right:1cm}</style>",
  hp: true,
- im: {"17356":"lastName","25494":"birthPlace","28882":"nationalId","35144":"DateToday","38375":"firstName","55859":"address","79493":"issuanceCity","88869":"birthDate","00100":"citizen_title","00200":"born_title","00300":"declarant_title"}
+ im: {"22701":"birthDate","40333":"address","45430":"issuanceCity","55737":"birthPlace","56084":"nationalId","59005":"firstName","59963":"DateToday","87629":"lastName","00100":"citizen_title","00200":"born_title","00300":"declarant_title"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

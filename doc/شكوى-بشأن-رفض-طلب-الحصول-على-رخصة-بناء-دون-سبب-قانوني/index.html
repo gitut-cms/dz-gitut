@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "شكوى-بشأن-رفض-طلب-الحصول-على-رخصة-بناء-دون-سبب-قانوني";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج شكوى بشأن رفض طلب الحصول على رخصة بناء دون سبب قانوني بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="نموذج شكوى للمواطنين أو المقاولين ضد البلدية أو دائرة التعمير لرفضها منح رخصة بناء دون مبرر قانوني يستند إلى القوانين العضوية للتعمير."><link rel="amphtml" href="https://dz.gitut.com/doc/شكوى-بشأن-رفض-طلب-الحصول-على-رخصة-بناء-دون-سبب-قانوني/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["lastName","firstName","address","phone","residenceCommune","permitApplicationNumber","resiver","refusalDate","permitRequestDate","landDetails","refusalReasonCited","constructionPlansApproved","requestedRelief","person_title","complainant_title"],
  fc: {"lastName":{"t":"text","l":"اللقب","p":"مثال: دحو","q":"ماهو لقب صاحب الشكوى؟"},"firstName":{"t":"text","l":"الاسم","p":"مثال: سليمان","q":"ماهو اسم صاحب الشكوى؟"},"address":{"t":"text","l":"العنوان","p":"مثال: حي الجبل، شارع البساتين، رقم 45","q":"عنوان قطعة الأرض موضوع رخصة البناء:"},"phone":{"t":"text","l":"رقم الهاتف","p":"مثال: 0777123999","q":"رقم هاتف صاحب الشكوى:"},"residenceCommune":{"t":"text","l":"بلدية السكن","p":"مثال: تيزي وزو","q":"ولاية قطعة الأرض:"},"permitApplicationNumber":{"t":"text","l":"رقم ملف طلب الرخصة إن وجد:","p":"مثال: 456/2024","q":"رقم ملف طلب الرخصة إن وجد:"},"resiver":{"t":"select","l":"لمن تقدم الشكوى؟","p":"اختر...","q":"لمن تقدم الشكوى؟","o":[{"v":"رئيس المجلس الشعبي البلدي","l":"رئيس المجلس الشعبي البلدي"},{"v":"الوالي","l":"الوالي"},{"v":"مدير التعمير والبناء","l":"مدير التعمير والبناء"},{"v":"رئيس اللجنة الولائية للتعمير","l":"رئيس اللجنة الولائية للتعمير"},{"v":"other","l":"أخرى (جهة مخصصة)","ot":"{subValue}","s":{"t":"text","q":"ادخل صفة الجهة المرسل إليها","p":"مثال: السيد رئيس الهيئة الوطنية للمتابعة"}}]},"refusalDate":{"t":"date","l":"تاريخ قرار الرفض:","p":"مثال: 2024-11-15","q":"تاريخ قرار الرفض:"},"permitRequestDate":{"t":"date","l":"تاريخ تقديم طلب رخصة البناء:","p":"مثال: 2024-10-01","q":"تاريخ تقديم طلب رخصة البناء:"},"landDetails":{"t":"text","l":"وصف الأرض ورقم سند الملكية:","p":"مثال: قطعة رقم 158، سند ملكية 2023/123","q":"وصف الأرض ورقم سند الملكية:"},"refusalReasonCited":{"t":"textarea","l":"السبب المدون في قرار الرفض (إن وُجد):","p":"مثال: ‘لا يتوافق مع المخطط التوجيهي’ مع أن جميع الوثائق مطابقة","q":"السبب المدون في قرار الرفض (إن وُجد):"},"constructionPlansApproved":{"t":"text","l":"هل مخططات البناء معتمدة من مهندس معماري (نعم/لا + رقم الترخيص)؟","p":"مثال: نعم، المهندس عبد الله، رقم الاعتماد 789","q":"هل مخططات البناء معتمدة من مهندس معماري (نعم/لا + رقم الترخيص)؟"},"requestedRelief":{"t":"textarea","l":"المطلوب من هذه الشكوى:","p":"مثال: إلغاء قرار الرفض، إصدار الرخصة فوراً، وتعويض عن التأخير","q":"المطلوب من هذه الشكوى:"},"person_title":{"t":"text","l":"person_title","p":"person_title","q":"person_title"},"complainant_title":{"t":"text","l":"complainant_title","p":"complainant_title","q":"complainant_title"}},
  lr: [],
- th: "<div class=\"header\"><div>الشاكي: 29444 10823<br>عنوان الأرض: 23081<br>الهاتف: 43579</div><div style=\"text-align:left\">22760 في: 65391</div></div><div class=\"title\">الموضوع: شكوى بشأن رفض غير قانوني لطلب رخصة بناء – ملف رقم 41619</div><div class=\"content\">إلى السيد 81564،<br><br>أتقدم بهذه الشكوى ضد قرار الرفض الصادر بتاريخ 81857 لطلبي رقم 41619 المودع بتاريخ 66870 بخصوص قطعة الأرض 69856.<br><br>سبب الرفض المدعى هو: ‘49524’ وهو سبب غير قانوني لأن جميع المخططات معتمدة (المهندس 46054) ومطابقة للمخطط التوجيهي لشغل الأراضي المعمول به.<br><br>لذا ألتمس من سيادتكم 54516.<br><br>المرفقات: نسخة من طلب الرخصة وقرار الرفض، المخططات، سند الملكية.<br><br>في انتظار ردكم، تقبلوا مني أسمى عبارات التقدير.</div><div class=\"footer\"><div></div><div class=\"signature-box\">31619 45394<br>10823 29444</div></div>",
+ th: "<div class=\"header\"><div>الشاكي: 10202 86009<br>عنوان الأرض: 33651<br>الهاتف: 51041</div><div style=\"text-align:left\">47041 في: 81524</div></div><div class=\"title\">الموضوع: شكوى بشأن رفض غير قانوني لطلب رخصة بناء – ملف رقم 90873</div><div class=\"content\">إلى السيد 82339،<br><br>أتقدم بهذه الشكوى ضد قرار الرفض الصادر بتاريخ 73231 لطلبي رقم 90873 المودع بتاريخ 16524 بخصوص قطعة الأرض 25306.<br><br>سبب الرفض المدعى هو: ‘15230’ وهو سبب غير قانوني لأن جميع المخططات معتمدة (المهندس 69373) ومطابقة للمخطط التوجيهي لشغل الأراضي المعمول به.<br><br>لذا ألتمس من سيادتكم 69805.<br><br>المرفقات: نسخة من طلب الرخصة وقرار الرفض، المخططات، سند الملكية.<br><br>في انتظار ردكم، تقبلوا مني أسمى عبارات التقدير.</div><div class=\"footer\"><div></div><div class=\"signature-box\">47793 16580<br>86009 10202</div></div>",
  ph: "<meta charset=\"utf-8\"><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New:wght@400;700&amp;display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:20mm}.document-container{margin:0;padding:15mm;font-family:'Scheherazade New',serif;line-height:1.6;font-size:18px;text-align:justify}.header{display:flex;justify-content:space-between;margin-bottom:50px;font-size:18px}.title{text-align:center;font-size:22px;font-weight:700;margin:60px 0 50px 0}.content{flex-grow:1;font-size:18px;line-height:1.6;text-align:justify}.footer{margin-top:100px;display:flex;justify-content:space-between;font-size:18px}.signature-box{min-width:200px;text-align:center}</style>",
  hp: true,
- im: {"10823":"firstName","22760":"residenceCommune","23081":"address","29444":"lastName","31619":"person_title","41619":"permitApplicationNumber","43579":"phone","45394":"complainant_title","46054":"constructionPlansApproved","49524":"refusalReasonCited","54516":"requestedRelief","65391":"DateToday","66870":"permitRequestDate","69856":"landDetails","81564":"resiver","81857":"refusalDate"}
+ im: {"10202":"lastName","15230":"refusalReasonCited","16524":"permitRequestDate","16580":"complainant_title","25306":"landDetails","33651":"address","47041":"residenceCommune","47793":"person_title","51041":"phone","69373":"constructionPlansApproved","69805":"requestedRelief","73231":"refusalDate","81524":"DateToday","82339":"resiver","86009":"firstName","90873":"permitApplicationNumber"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  

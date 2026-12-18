@@ -1,58 +1,54 @@
 <!DOCTYPE html><html lang="ar" dir="rtl" class="overflow-x-hidden" data-country-numeric="01201" data-lang-numeric="02302" data-dir-numeric="03103"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"><script async src="https://www.googletagmanager.com/gtag/js?id=G-2BKKWGCXWX"></script><script>
  window.PAGE_TYPE = "تعبئة_طلب";
  window.PAGE_IDENTIFIER = "طلب-خطي-للمشاركة-في-مسابقة-الشرطة-رتبة-عون-شرطة";
+ window.TARGET_COUNTRY_CODE = "dz";
  window.dataLayer=window.dataLayer||[];
  function gtag(){dataLayer.push(arguments);}
  gtag('js',new Date());
  gtag('config','G-2BKKWGCXWX');
  window.trackEvent=(n,p)=>{
- const mapping = {"dz":"الجزائر","sa":"السعودية","ae":"الإمارات","eg":"مصر","ma":"المغرب","tn":"تونس","iq":"العراق","jo":"الأردن","kw":"الكويت","lb":"لبنان","ly":"ليبيا","om":"عمان","qa":"قطر","sd":"السودان","sy":"سوريا","ye":"اليمن","bh":"البحرين","km":"جزر القمر","dj":"جيبوتي","mr":"موريتانيا","ps":"فلسطين","us":"الولايات المتحدة","gb":"المملكة المتحدة","ca":"كندا","au":"أستراليا","in":"الهند","pk":"باكستان","tr":"تركيا","fr":"فرنسا","de":"ألمانيا","es":"إسبانيا","it":"إيطاليا","jp":"اليابان","kr":"كوريا الجنوبية","ru":"روسيا","br":"البرازيل","mx":"المكسيك","co":"كولومبيا","ar":"الأرجنتين","my":"ماليزيا","id":"إندونيسيا","vn":"فيتنام","th":"تايلاند","bd":"بنغلاديش","ir":"إيران","tw":"تايوان","tz":"تنزانيا","ke":"كينيا","ug":"أوغندا","ng":"نيجيريا","za":"جنوب أفريقيا","ph":"الفلبين","ch":"سويسرا","be":"بلجيكا","at":"النمسا","cm":"الكاميرون","sn":"السنغال","ci":"كوت ديفوار","gn":"غينيا","et":"إثيوبيا","rw":"رواندا","gh":"غانا"};
- const code = "dz".toLowerCase().split('-')[0];
- const country = mapping[code] || code.toUpperCase();
+ const rawCode = (window.serviceData?.countryCode || window.SERVICE_DATA?.countryCode || window.TARGET_COUNTRY_CODE || "dz").toLowerCase().split('-')[0];
+ const code = rawCode || 'dz';
  
- const pType = window.PAGE_TYPE || 'تعبئة_طلب';
+ const pType = window.PAGE_TYPE || 'dy';
  const pId = window.PAGE_IDENTIFIER || '';
+ const cleanTitle = pId.replace(/[s-]+/g, '_').replace(/^_+|_+$/g, '');
  
- // Custom GA format for time-on-page: من_{country}_{minutes}_دقائق_في_صفحة_{pageType}_{pageIdentifier}
- const timeMatch = /^في_الصفحة_(d+)_دقائق$/.exec(n);
- if (timeMatch) {
- const minutes = timeMatch[1];
- let dynamicEventName = '';
- if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1) {
- const cleanSlug = pId.replace(/-/g, '_');
- dynamicEventName = 'من_' + country + ' ' + minutes + ' دقيقة مدونة_' + cleanSlug;
+ let typeTag = 'dy';
+ if (pType === 'تفاصيل_التدوينة' || pType === 'المدونة' || pType.indexOf('تدوينة') > -1 || pType.indexOf('blog') > -1) {
+ typeTag = 'blog';
+ } else if (pType === 'تعبئة_طلب' || pType === 'مستند_ديناميكي' || pType.indexOf('ديناميكي') > -1 || pType === 'dy') {
+ typeTag = 'dy';
+ } else if (pType === 'عرض_طلب_ثابت' || pType === 'مستند_ثابت' || pType.indexOf('ثابت') > -1 || pType === 'st') {
+ typeTag = 'st';
  } else {
- dynamicEventName = 'من_' + country + '_' + minutes + '_دقائق_في_صفحة_' + pType + (pId ? '_' + pId : '');
- }
- if(typeof gtag === 'function') gtag('event', dynamicEventName, p);
- console.log('[Track]', dynamicEventName, p);
- return;
+ typeTag = pType;
  }
 
- const pName = pType + (pId ? '_' + pId : '');
- const finalEventName = 'من_' + country + '_' + n + '_صفحة_' + pName;
- gtag('event', finalEventName, p);
+ let finalEventName = '';
+ if (!n || n === 'page_view' || n === 'زيارة') {
+ finalEventName = code + '_' + typeTag + '_' + cleanTitle;
+ } else {
+ finalEventName = code + '_' + typeTag + '_' + n + '_' + cleanTitle;
+ }
+
+ if (typeof gtag === 'function') gtag('event', finalEventName, p || {});
  console.log('[Track]', finalEventName, p);
  };
+
+ // Initial pageview event
+ window.trackEvent('', {});
 
  /* Scroll Tracking */
  let scrollTimeout;
  window.addEventListener('scroll', function() {
  if (scrollTimeout) clearTimeout(scrollTimeout);
  scrollTimeout = setTimeout(function() {
- window.trackEvent('تمرير_لاسفل', { 'موقع_التمرير': window.pageYOffset });
- }, 500);
- });
-
- /* Time on Page tracking */
- let secsOnPage = 0;
- const trackingInterval = setInterval(() => {
- secsOnPage += 60;
- window.trackEvent('في_الصفحة_' + (secsOnPage / 60) + '_دقائق', { "مدة_البقاء_بالثواني": secsOnPage });
- if (secsOnPage >= 600) {
- clearInterval(trackingInterval);
+ if (window.pageYOffset > 100) {
+ window.trackEvent('تمرير', { 'موقع_التمرير': window.pageYOffset });
  }
- }, 60000);
+ }, 500);
+ }, { passive: true });
  </script><link rel="icon" href="https://blogger.googleusercontent.com/img/a/AVvXsEjkGCrmp8eAGwzm3xT-8tifWeZwI6pwDti7gvpVxpW7aIMFfrxutIq8MaQVwWSonlisheakMWk_thkwsaiHUTGbGLsCkyIsER605MilN4jS184MEpAE_XOIl-L6qyNyVp9DKFv5mpOh8miC5A70cZeriTb45X94VYrmW1QhspDSXtSo2MJMuDECpGPTYpI"><title>تحميل نموذج طلب خطي للمشاركة في مسابقة الشرطة رتبة عون شرطة بصيغة pdf و doc جاهز للطباعة | GITUT DZ</title><meta name="description" content="طلب رسمي للالتحاق بصفوف الأمن الوطني الجزائري برتبة عون شرطة."><link rel="amphtml" href="https://dz.gitut.com/doc/طلب-خطي-للمشاركة-في-مسابقة-الشرطة-رتبة-عون-شرطة/amp/"><link rel="stylesheet" href="https://dz.gitut.com/css/doc/style.css"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet"><script src="https://dz.gitut.com/ads.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script><script src="https://cdn.jsdelivr.net/npm/html-docx-js@0.3.1/dist/html-docx.js"></script><style>
  #format-selection { grid-template-columns: repeat(2, 1fr); }
  @media(max-width: 640px) { #format-selection { grid-template-columns: 1fr; } }
@@ -108,10 +104,10 @@ window.serviceData={
  rf: ["gender","firstName","lastName","address","phone","issuanceCity","recipient","signer_title"],
  fc: {"gender":{"t":"select","l":"الجنس","p":"اختر...","q":"الجنس","o":[{"v":"male","l":"ذكر","m":{"senderTitle":"السيد","signer_title":"المعني"}},{"v":"female","l":"أنثى","m":{"senderTitle":"السيدة","signer_title":"المعنية"}}]},"firstName":{"t":"text","l":"الاسم","p":"مثال: محمد","q":"الاسم الشخصي"},"lastName":{"t":"text","l":"اللقب","p":"مثال: علي","q":"اللقب"},"address":{"t":"text","l":"العنوان","p":"مثال: 123 شارع الحرية، القبة","q":"العنوان"},"phone":{"t":"text","l":"رقم الهاتف","p":"مثال: 0550123456","q":"الهاتف"},"issuanceCity":{"t":"text","l":"مكان التحرير","p":"مكان التحرير","q":"مكان التحرير"},"recipient":{"t":"select","l":"الجهة المرسل إليها","p":"اختر...","q":"الجهة المرسل إليها","o":[{"v":"السيد مدير الإدارة العامة للأمن الوطني (مدير التكوين)","l":"السيد مدير الإدارة العامة للأمن الوطني (مدير التكوين)"},{"v":"CUSTOM_OTHER","l":"أخرى (كتابة نص مخصص)"}]},"signer_title":{"t":"text","l":"signer_title","p":"signer_title","q":"signer_title"}},
  lr: [],
- th: "<div class=\"header-row\"><div class=\"sender-info\">الاسم: 76019<br>اللقب: 25328<br>العنوان: 66617<br>الهاتف: 64812</div><div class=\"date-place\">حرر بـ: 75639 في: 46041</div></div><div class=\"recipient-block\">إلى: 86056</div><div class=\"subject-line\">الموضوع: طلب المشاركة في مسابقة التوظيف والالتحاق بصفوف الأمن الوطني لرتبة عون شرطة</div><div class=\"doc-content\"><p>يشرفني أن أتقدم لسيادتكم بطلبي هذا المتمثل في الرغبة في الالتحاق بصفوف الأمن الوطني والمشاركة في مسابقة التوظيف لرتبة <strong>عون شرطة</strong>.</p><p>أحيطكم علماً أنني أستوفي كافة الشروط المطلوبة لاسيما من حيث السن والقامة والمستوى التعليمي، وتجدون رفقة طلبي هذا الملف الإداري الأولي المطلوب.</p><p>في انتظار قبول طلبي، تقبلوا مني أسمى عبارات التقدير والاحترام.</p></div><div class=\"signature-block\">إمضاء 00100<br><br><strong>25328 76019</strong>",
+ th: "<div class=\"header-row\"><div class=\"sender-info\">الاسم: 42792<br>اللقب: 55688<br>العنوان: 65044<br>الهاتف: 99453</div><div class=\"date-place\">حرر بـ: 93717 في: 55546</div></div><div class=\"recipient-block\">إلى: 49123</div><div class=\"subject-line\">الموضوع: طلب المشاركة في مسابقة التوظيف والالتحاق بصفوف الأمن الوطني لرتبة عون شرطة</div><div class=\"doc-content\"><p>يشرفني أن أتقدم لسيادتكم بطلبي هذا المتمثل في الرغبة في الالتحاق بصفوف الأمن الوطني والمشاركة في مسابقة التوظيف لرتبة <strong>عون شرطة</strong>.</p><p>أحيطكم علماً أنني أستوفي كافة الشروط المطلوبة لاسيما من حيث السن والقامة والمستوى التعليمي، وتجدون رفقة طلبي هذا الملف الإداري الأولي المطلوب.</p><p>في انتظار قبول طلبي، تقبلوا مني أسمى عبارات التقدير والاحترام.</p></div><div class=\"signature-block\">إمضاء 00100<br><br><strong>55688 42792</strong>",
  ph: "<meta charset=\"utf-8\"><title>طلب مسابقة الشرطة</title><link href=\"https://fonts.googleapis.com/css2?family=Scheherazade+New&display=swap\" rel=\"stylesheet\"><style>@page{size:A4;margin:0}.document-container{margin:0;padding:2.5cm;font-family:'Scheherazade New',serif;display:flex;flex-direction:column;height:29.7cm;box-sizing:border-box;font-size:1.3em;line-height:1.6;text-align:justify}.header-row{display:flex;justify-content:space-between;margin-bottom:50px}.sender-info{text-align:right}.date-place{text-align:left}.recipient-block{text-align:center;margin:40px 0;font-weight:700}.subject-line{text-align:right;font-weight:700;text-decoration:underline;margin-bottom:30px}.doc-content{flex-grow:1}.signature-block{text-align:left;margin-top:50px;padding-left:1cm}</style>",
  hp: true,
- im: {"25328":"lastName","46041":"DateToday","64812":"phone","66617":"address","75639":"issuanceCity","76019":"firstName","86056":"recipient","00100":"signer_title"}
+ im: {"42792":"firstName","49123":"recipient","55546":"DateToday","55688":"lastName","65044":"address","93717":"issuanceCity","99453":"phone","00100":"signer_title"}
 };
 window.serviceData.rf.forEach(f=>window.wizardData[f]="");
  
@@ -271,6 +267,7 @@ window.renderWizardStep=()=>{
  if (window.currentStepIndex >= flds.length) { window.openProcessingModal(); return; }
  
  const stepNum = window.currentStepIndex + 1;
+ window.trackEvent('w' + stepNum, {});
  const adContainer = $('wizard-ad-container');
  if (adContainer) {
  adContainer.style.removeProperty('display');
@@ -426,7 +423,7 @@ $('wordFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('word
 $('printFormatBtn')?.addEventListener('click',()=>window.prepareSecondTimer('print'));
 $('modalCloseBtn')?.addEventListener('click',()=>window.closeModal());
 window.openProcessingModal=()=>{
- window.trackEvent('فتح_نافذة_المعالجة',{});
+ window.trackEvent('نافذة1',{});
  $('processing-modal').classList.add('active');document.body.style.overflow='hidden';
  $('processing-main-view').style.display='flex';
  $('modal-timer-block').style.display='flex';
@@ -475,7 +472,7 @@ window.runCountdown=(s,cb)=>{
 };
 window.prepareSecondTimer=(fmt)=>{
  window.selectedFormat=fmt;
- window.trackEvent('اختيار_تنسيق',{"تنسيق":fmt});
+ window.trackEvent('نافذة2',{});
  $('format-selection').style.display='none';
  $('modal-timer-block').style.display='flex';
  
